@@ -1,7 +1,58 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { userInfo } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { test } from 'bun:test';
 
 import { connectionSettings, destinationUnavailable } from '../bin/tbd.js';
+
+const cli = fileURLToPath(new URL('../bin/tbd.js', import.meta.url));
+
+test('help displays configured defaults and lists each TBD variable separately', () => {
+  const output = execFileSync(
+    process.execPath,
+    ['--no-env-file', cli, '--help', '--user', 'flag-user'],
+    {
+      encoding: 'utf8',
+      env: {
+        NO_COLOR: '1',
+        TBD_HOST: 'db2',
+        PGHOST: 'pg-host',
+        PGPORT: '5433',
+        TBD_USER: 'wrapper-user',
+        PGUSER: 'pg-user',
+        TBD_PASSWORD: 'secret-fixture',
+        PGSSLROOTCERT: '/missing-cert',
+        RUNNER_DEBUG: '1',
+      },
+    },
+  );
+  assert.match(output, /--host HOST +Database host \[default: db2\]/);
+  assert.match(output, /--port PORT +Database port \[default: 5433\]/);
+  assert.match(output, /--user USER +Database user \[default: wrapper-user\]/);
+  assert.match(output, /--database NAME +Database name \[default: wrapper-user\]/);
+  assert.match(output, /--debug +Write connection progress to stderr \[default: on\]/);
+  assert.doesNotMatch(output, /secret-fixture|flag-user/);
+  assert.deepEqual(
+    [...output.matchAll(/^ {2}(TBD_[A-Z]+) +\S/gm)].map((match) => match[1]),
+    ['TBD_HOST', 'TBD_PORT', 'TBD_USER', 'TBD_DATABASE', 'TBD_PASSWORD', 'TBD_DEBUG'],
+  );
+});
+
+test('help falls back to localhost, the default port and the operating system user', () => {
+  const username = userInfo().username;
+  const output = execFileSync(process.execPath, ['--no-env-file', cli, '--help'], {
+    encoding: 'utf8',
+    env: { NO_COLOR: '1', USER: username, USERNAME: username },
+  });
+  assert.match(output, /--host HOST +Database host \[default: localhost\]/);
+  assert.match(output, /--port PORT +Database port \[default: 5432\]/);
+  assert.match(output, /--debug +Write connection progress to stderr \[default: off\]/);
+  for (const option of ['--user', '--database']) {
+    const line = output.split('\n').find((line) => line.trimStart().startsWith(option));
+    assert.ok(line.endsWith(`[default: ${username}]`), line);
+  }
+});
 
 test('resolves each option over TBD and PostgreSQL environment settings', () => {
   const env = {

@@ -42,25 +42,31 @@ function stylesheet(stream, { NO_COLOR, FORCE_COLOR }) {
   return (style, value) => (enabled ? `\u001b[${STYLE[style]}m${value}\u001b[0m` : value);
 }
 
-function help(style) {
+function help(style, env) {
+  const { host, port, user, database } = connectionInputs({}, env);
+  const defaultValue = (value) =>
+    style('dim', `[default: ${JSON.stringify(value ?? 'unset').slice(1, -1)}]`);
   return `Usage: ${style('bold', 'tbd')} -c SQL ${style('dim', '[TBD_*...] [options]')}
 
 Run SQL and print rows as JSON. Connect directly or through the Codex Cloud proxy.
 
 ${style('tp', 'Options:')}
   -c, --command SQL    Run the supplied SQL
-      --host HOST      Database host ${style('dim', '[default: PGHOST or localhost]')}
-      --port PORT      Database port ${style('dim', '[default: PGPORT or 5432]')}
-      --user USER      Database user ${style('dim', '[default: PGUSER or OS user]')}
-      --database NAME  Database name ${style('dim', '[default: PGDATABASE or database user]')}
-      --debug          Write connection progress to stderr
+      --host HOST      Database host ${defaultValue(host)}
+      --port PORT      Database port ${defaultValue(port)}
+      --user USER      Database user ${defaultValue(user)}
+      --database NAME  Database name ${defaultValue(database)}
+      --debug          Write connection progress to stderr ${defaultValue(debugEnabled(env) ? 'on' : 'off')}
   -h, --help           Show this help
       --version        Show the installed version
 
 ${style('tp', 'Environment Variables:')}
-  TBD_HOST, TBD_PORT, TBD_USER, TBD_DATABASE  Same as the corresponding flags
-  TBD_PASSWORD                              Database password, then PGPASSWORD or a password file
-  TBD_DEBUG                                 Same as --debug. Set to 0 to suppress RUNNER_DEBUG.
+  TBD_HOST      Same as --host
+  TBD_PORT      Same as --port
+  TBD_USER      Same as --user
+  TBD_DATABASE  Same as --database
+  TBD_PASSWORD  Database password, then PGPASSWORD or a password file
+  TBD_DEBUG     Same as --debug. Set to 0 to suppress RUNNER_DEBUG.
 
 Flags override TBD_* variables, which override PostgreSQL settings.
 Use db1 or db2 as shorthand for the corresponding tanaab.net host.
@@ -94,12 +100,17 @@ function tlsSettings(env, defaultMode, viaProxy) {
   }
 }
 
-export function connectionSettings(options, env, viaProxy) {
+function connectionInputs(options, env) {
   const host = options.host ?? (env.TBD_HOST || env.PGHOST || 'localhost');
   const port = options.port ?? (env.TBD_PORT || env.PGPORT || '5432');
   const user = options.user ?? (env.TBD_USER || env.PGUSER || pg.defaults.user);
-  const password = env.TBD_PASSWORD || env.PGPASSWORD;
   const database = options.database ?? (env.TBD_DATABASE || env.PGDATABASE || user);
+  return { host, port, user, database };
+}
+
+export function connectionSettings(options, env, viaProxy) {
+  const { host, port, user, database } = connectionInputs(options, env);
+  const password = env.TBD_PASSWORD || env.PGPASSWORD;
   const timeout = env.PGCONNECT_TIMEOUT || '15';
   const socket = !viaProxy && host.startsWith('/');
   const dnsName = /^[a-z0-9][a-z0-9.-]*$/i.test(host);
@@ -245,21 +256,24 @@ function commandOptions(args) {
   }
 }
 
+function debugEnabled(env) {
+  return /^(1|true|yes|on)$/i.test(env.TBD_DEBUG ?? env.RUNNER_DEBUG ?? '');
+}
+
 async function run(args, env) {
   const options = commandOptions(args);
   const stdout = stylesheet(process.stdout, env);
   const stderr = stylesheet(process.stderr, env);
   if (options.help || options.version) {
-    process.stdout.write(options.help ? help(stdout) : `${SCRIPT_VERSION}\n`);
+    process.stdout.write(options.help ? help(stdout, env) : `${SCRIPT_VERSION}\n`);
     return 0;
   }
   if (options.command?.length !== 1 || !options.command[0].trim()) {
-    process.stderr.write(help(stderr));
+    process.stderr.write(help(stderr, env));
     return 2;
   }
 
-  const enabled =
-    options.debug || /^(1|true|yes|on)$/i.test(env.TBD_DEBUG ?? env.RUNNER_DEBUG ?? '');
+  const enabled = options.debug || debugEnabled(env);
   const debug = (verb, target, detail = '') => {
     if (!enabled) return;
     const action = verb === 'connected' ? stderr('green', verb) : stderr('tp', verb);

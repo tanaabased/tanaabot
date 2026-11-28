@@ -6,6 +6,13 @@ What ships with tanaabot and where to find it.
 
 Tanaboot installs the command-line tools and runtimes listed in the [Brewfile](./Brewfile).
 
+## Bins
+
+| Command                        | Use                                                            |
+| ------------------------------ | -------------------------------------------------------------- |
+| [`tanaboot.sh`](./TANABOOT.md) | Install and verify the Tanaabot environment                    |
+| [`tbd`](./TBD.md)              | Run PostgreSQL queries from Codex Cloud or a direct connection |
+
 ## Dotpackages
 
 Packages use a home-relative layout. `ai` contains guidance and `shell` initializes Homebrew and Node for Bash.
@@ -27,21 +34,6 @@ refreshes the private 1Password Environment file.
 | [`automation-sync`](./prompts/automation-sync.md)   | Creates or updates the Dot’s schedules and verifies their worker bindings against the repository definitions.                          | `TANAABOT`   |
 | [`cloud-update`](./prompts/cloud-update.md)         | Checks the account’s Canon plugin for updates, applies an available stable release and reports the Cloud environment’s startup status. | `REPORTS`    |
 | [`instruction-sync`](./prompts/instruction-sync.md) | Compares the Dot’s saved instructions with the repository and proposes changes for operator approval.                                  | `TANAABOT`   |
-
-## Artwork
-
-`composer-icon.svg` is the small cyan outline; `icon-large.png` is the large skill and plugin image.
-`icon-large-circle.png` is the profile avatar.
-
-The L3-38 spaceport circle is selected in the manifest. The compact raster images are 256×256 PNGs;
-the circular variants have transparent corners. Alternatives remain available without changing the
-live appearance.
-
-| Set                  | Square                                                                                  | Circle                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| L3-37 pixel          | <img src="./assets/tanaabot-pixel.png" width="128" alt="L3-37 pixel tanaabot square" /> | <img src="./assets/tanaabot-pixel-circle.png" width="128" alt="L3-37 pixel tanaabot circle" /> |
-| Realistic            | <img src="./assets/tanaabot.png" width="128" alt="realistic tanaabot square" />         | <img src="./assets/tanaabot-circle.png" width="128" alt="realistic tanaabot circle" />         |
-| Selected L3-38 pixel | <img src="./assets/icon-large.png" width="128" alt="L3-38 spaceport tanaabot square" /> | <img src="./assets/icon-large-circle.png" width="128" alt="L3-38 spaceport tanaabot circle" /> |
 
 ## Skills
 
@@ -67,3 +59,18 @@ live appearance.
 | [Package metadata](./package.json)                         | Tool versions, scripts and explicit package contents |
 | [Plugin manifest](./.codex-plugin/plugin.json)             | Plugin identity, skills and branding                 |
 | [PostgreSQL guidance](./instructions/postgresql.md)        | Database command and execution instructions          |
+
+## Artwork
+
+`composer-icon.svg` is the small cyan outline; `icon-large.png` is the large skill and plugin image.
+`icon-large-circle.png` is the profile avatar.
+
+The L3-38 spaceport circle is selected in the manifest. The compact raster images are 256×256 PNGs;
+the circular variants have transparent corners. Alternatives remain available without changing the
+live appearance.
+
+| Set                  | Square                                                                                  | Circle                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| L3-37 pixel          | <img src="./assets/tanaabot-pixel.png" width="128" alt="L3-37 pixel tanaabot square" /> | <img src="./assets/tanaabot-pixel-circle.png" width="128" alt="L3-37 pixel tanaabot circle" /> |
+| Realistic            | <img src="./assets/tanaabot.png" width="128" alt="realistic tanaabot square" />         | <img src="./assets/tanaabot-circle.png" width="128" alt="realistic tanaabot circle" />         |
+| Selected L3-38 pixel | <img src="./assets/icon-large.png" width="128" alt="L3-38 spaceport tanaabot square" /> | <img src="./assets/icon-large-circle.png" width="128" alt="L3-38 spaceport tanaabot circle" /> |
