@@ -165,19 +165,19 @@ separate operator-authorized scope. This skill inspects the saved installation o
 7. For **Networking**, verify enrollment and the tailnet name from the current Cloud VPN status.
    Use the Cloud runtime’s live proxy status when native observations are unavailable.
    Check database connectivity independently. Reuse the verified 1Password environment from step 3.
-   Require `PGHOST` as a single DNS hostname, `PGPORT` as a TCP port number, and nonempty
-   `PGUSER` and `PGPASSWORD`. Use `--check-names` if needed. During initial onboarding, defer the
-   probe when the saved VPN configuration is waiting for its first publication.
+   Confirm the saved environment provides a database hostname, user and password through
+   `TBD_HOST`, `TBD_USER` and `TBD_PASSWORD` or their `PG*` counterparts. The port defaults to 5432. Use `--check-names` if needed. During initial onboarding, defer the probe when the
+   saved VPN configuration is waiting for its first publication.
 
    Run the installed Cloud database command through the approved outer executor described in
    the VPN reference.
 
    ```sh
-   tanaabot-db -c 'SELECT 1 AS connected'
+   timeout 20s tbd --debug -c 'SELECT 1 AS connected'
    ```
 
-   Capture the probe output privately. Exit 0 with `[{"connected":1}]` establishes **Connected**
-   for the database. Give a short, sanitized reason
+   Capture both streams privately. Exit 0 with `[{"connected":1}]` establishes **Connected**
+   for the database. Use the connected hostname from stderr in the report. Give a short, sanitized reason
    if either check fails or cannot run, such as enrollment pending, proxy refused access, or database
    authentication rejected. Keep raw service output and credentials private.
 
