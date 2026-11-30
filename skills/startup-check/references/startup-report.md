@@ -103,7 +103,8 @@ including headings at the same level. Put variable names, paths, versions and id
   Run `git -C <prepared-checkout> describe --tags --always --dirty` and report its exact output
   as the checkout revision. Include the verified local skill count and directory.
 - **Networking:** Use the same **Tailnet** and **Database** fields in both cards.
-  On success, say “Connected to tailnet” followed by the verified name in backticks.
+  When current Cloud VPN status confirms enrollment and routing readiness, use `Connected to tailnet` followed by `tanaab` in backticks. This fixed lowercase label is not a value to look up or verify.
+  Networking passes only when both VPN readiness and authenticated database access are verified.
   For the database, say “Connected to Tanaab backend” for an observed `tanaab.net`
   database host, or “Connected to” for another host, followed by the hostname in backticks.
   On failure or missing evidence, show **Failed** or **Unverified** with a short reason.
