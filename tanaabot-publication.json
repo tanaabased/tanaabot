@@ -1,10 +1,10 @@
 {
   "version": 1,
   "repository": "tanaabased/tanaabot",
-  "setupId": "main-345aac6c",
+  "setupId": "main-837b9fe6",
   "selector": "main",
   "mode": "branch",
-  "installedCommit": "7252d3455118a7e3396684d433913620d832e9cf",
+  "installedCommit": "d9f9dc321b95e24453c71e5fa4f1415725936ddb",
   "branch": "main",
   "tag": null,
   "fallback": null,
