@@ -1,7 +1,8 @@
 # Startup report
 
-Start the quoted card with its overall result, followed by all six rows in the order below.
-Each row contains only the bold section name and status. Use normal sentence capitalization.
+Start the quoted card with its overall result, followed by all seven rows in the order below.
+Each row contains the bold section name and status. Use normal sentence capitalization.
+Under Networking, show the tailnet and database connection statuses separately.
 After the last row, include **NOTES** only when there is something to explain. During Cloud setup
 review and fresh published startup, include the validated Tanaabot setup ID in an information
 note. Keep the heading
@@ -15,6 +16,7 @@ emoji and bold section name. Use the optional status report below for detailed r
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Environment  | Prepared Tanaabot checkout, canonical origin and source revision identified; supported Linux and actual task command launcher established. The saved environment selects the manifest's 1Password Environment, contains valid variables and all its values match the actual exported environment. Derive the variables from the file; never print secret values.                                                                                                                                                                                                                                                                                                       |
 | Tanaabot     | The local setup receipt is readable and valid. All local `SKILL.md` files beneath the prepared checkout's `skills/` are readable, have nonempty instructions and valid frontmatter with unique names and nonempty descriptions. Retain their names, descriptions and absolute paths in chat context.                                                                                                                                                                                                                                                                                                                                                                   |
+| Networking   | Current Cloud evidence confirms tailnet enrollment. Startup Check verifies an authenticated connection to the configured database. Assess the two results independently.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Dependencies | Brewfile executables discoverable on the task's effective PATH, usable version output, and declared Node/Bun major versions satisfied. Homebrew maintenance permissions are not required.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Dotfiles     | The `ai`, `shell`, `git`, `gh` and `ssh` dotpackages link to the prepared sources and match them. Git source drift meets the assessment rules below; identity-only drift with verified overrides may pass. Shell initialization supplies tools and saved variables in fresh shells. The private environment file is outside the checkout, owned by this user with mode 600 in a real mode-700 directory; private storage and key paths are not symlinks.                                                                                                                                                                                                               |
 | Canon skills | The task catalog contains machine names starting with `tanaab-`, allowing host qualification. Use ownership metadata when available to exclude unrelated matches. This establishes basic availability, not a complete release inventory or ownership from names alone. Installation and updates belong to the ChatGPT account.                                                                                                                                                                                                                                                                                                                                         |
@@ -59,9 +61,17 @@ unverified required check makes it **⚠️ STARTUP CHECK · INCOMPLETE**. Other
 unverified remainder briefly when it affects recovery. A script exit code is evidence for the
 operation it ran, not an exit code returned by the skill or proof of unrelated sections.
 
+During initial builder onboarding, publication can proceed with **⚠️ STARTUP CHECK · INCOMPLETE**
+only when current Cloud evidence confirms the saved VPN configuration is awaiting first publication,
+the required database settings are verified in the 1Password environment, and every other check
+passes. Show the tailnet as **Unverified — pending publication** and the database as
+**Unverified — awaiting enrollment**. Continue with the verified Setup ID and publication handoff.
+After publication, both networking fields require live evidence from the fresh chat.
+
 For each failed check, give the observed failure in an error note. For an unverified check,
 give the missing evidence in a warning note. Include a concise next step in the relevant bullet.
-Keep routine evidence in working context. Include a safe error code, path or command only when
+For Networking, put the short reason in the connection field and add a note only for a distinct
+next step. Keep routine evidence in working context. Include a safe error code, path or command only when
 it helps recovery or the operator requests diagnostics. Never include tokens, secret values or credential dumps.
 Keep raw logs out of both cards and routine version and path details in the optional status report.
 
@@ -76,7 +86,7 @@ Always show the startup card first. Select at most one additional heading in thi
    selects **🔬 DEBUG · STATUS REPORT**.
 3. Otherwise finish after the startup card.
 
-Both headings use the template below. Keep all six sections in order and give each field its own
+Both headings use the template below. Keep all seven sections in order and give each field its own
 quoted bullet with a bold label. On every run, including repeat rebuilds, show the value observed
 on this run even when it matches the previous run. Keep the bullet for each missing value and
 mark it **Unverified**. Report observed failures explicitly and keep independently verified values.
@@ -92,9 +102,15 @@ including headings at the same level. Put variable names, paths, versions and id
   the selected tag or fallback when present. Report missing receipt fields as **Unverified**.
   Run `git -C <prepared-checkout> describe --tags --always --dirty` and report its exact output
   as the checkout revision. Include the verified local skill count and directory.
+- **Networking:** Use the same **Tailnet** and **Database** fields in both cards.
+  On success, say “Connected to tailnet” followed by the verified name in backticks.
+  For the database, say “Connected to Tanaab backend” for an observed `tanaab.net`
+  database host, or “Connected to” for another host, followed by the hostname in backticks.
+  On failure or missing evidence, show **Failed** or **Unverified** with a short reason.
+  Keep raw diagnostics and query output private.
 - **Dependencies:** Use one bullet per Brewfile executable, with its observed version from
   Tanaboot’s host check. If the check stopped early, use the remaining executables’ read-only
-  `--version` output on the same PATH. Derive the list from the prepared Brewfile.
+  version commands on the same PATH. Include the installed database CLI from `tbd --version`.
 - **Dotfiles:** List the packages whose expected links and contents were verified. Identify
   incomplete packages separately when applicable.
 - **Canon skills:** Report availability from the current task catalog. Show `package.version` from
@@ -130,6 +146,11 @@ Use this field layout with values from the current run. Debug uses the same body
 > - **Local skills loaded** 8
 > - **Skill directory** `/workspace/tanaabot/skills`
 >
+> ### Networking
+>
+> - **Tailnet** Connected to tailnet `tanaab`
+> - **Database** Connected to Tanaab backend `db1.tanaab.net`
+>
 > ### Dependencies
 >
 > - **Bun** `1.4.4`
@@ -139,6 +160,7 @@ Use this field layout with values from the current run. Debug uses the same body
 > - **jq** `1.7.1`
 > - **Node.js** `26.12.1`
 > - **Stow** `2.4.1`
+> - **tbd** `1.0.1`
 >
 > ### Dotfiles
 >
@@ -171,6 +193,9 @@ Preserve the quoted H2 heading and blank quoted line before the rows.
 >
 > - **Environment — passed**
 > - **Tanaabot — passed**
+> - **Networking — passed**
+>   - **Tailnet** Connected to tailnet `tanaab`
+>   - **Database** Connected to Tanaab backend `db1.tanaab.net`
 > - **Dependencies — passed**
 > - **Dotfiles — passed**
 > - **Canon skills — passed**
@@ -182,6 +207,9 @@ Preserve the quoted H2 heading and blank quoted line before the rows.
 >
 > - **Environment — passed**
 > - **Tanaabot — passed**
+> - **Networking — passed**
+>   - **Tailnet** Connected to tailnet `tanaab`
+>   - **Database** Connected to Tanaab backend `db1.tanaab.net`
 > - **Dependencies — passed**
 > - **Dotfiles — passed**
 > - **Canon skills — unverified**
@@ -197,6 +225,9 @@ Preserve the quoted H2 heading and blank quoted line before the rows.
 >
 > - **Environment — passed**
 > - **Tanaabot — passed**
+> - **Networking — failed**
+>   - **Tailnet** Connected to tailnet `tanaab`
+>   - **Database** Failed — Authentication rejected by `db1.tanaab.net`
 > - **Dependencies — passed**
 > - **Dotfiles — passed**
 > - **Canon skills — unverified**
@@ -204,6 +235,7 @@ Preserve the quoted H2 heading and blank quoted line before the rows.
 >
 > **NOTES**
 >
+> - ❌ **Networking** — Check the 1Password settings and database permissions.
 > - ❌ **Identity** — The approved signing key is missing from the verified GitHub account. Check its signing-key registration before rerunning startup.
 > - ⚠️ **Canon skills** — This task couldn’t inspect the skill catalog. Check Canon availability in a fresh task with catalog access.
 > - ℹ️ **Dotfiles** — Git’s configured identity differs from the committed defaults. Environment overrides supply the expected author and committer.
