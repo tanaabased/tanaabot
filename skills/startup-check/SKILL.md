@@ -162,8 +162,12 @@ separate operator-authorized scope. This skill inspects the saved installation o
    Run live transport and signing tests only during a separately authorized identity check.
    Keep the configured email as identity metadata. Obtain Google authentication evidence from the
    selected native connection when needed.
-7. For **Networking**, verify enrollment and the tailnet name from the current Cloud VPN status.
-   Use the Cloud runtime’s live proxy status when native observations are unavailable.
+7. For **Networking**, verify VPN enrollment and routing readiness from current Cloud VPN status.
+   Use the Cloud runtime’s live proxy status when native observations are unavailable. A proxy
+   reporting `state: Running` and `routing_ready: true` confirms both. Do not look up or verify
+   the tailnet name; the report uses a fixed display label.
+   Mark demonstrably failed enrollment or routing as **Failed** and unavailable or inconclusive
+   status as **Unverified**, regardless of the database result.
    Check database connectivity independently. Reuse the verified 1Password environment from step 3.
    Confirm the saved environment provides a database hostname, user and password through
    `TBD_HOST`, `TBD_USER` and `TBD_PASSWORD` or their `PG*` counterparts. The port defaults to 5432. Use `--check-names` if needed. During initial onboarding, defer the probe when the
