@@ -9,6 +9,6 @@
   },
   "cloud-update": {
     "emoji": "⬇️",
-    "request": "Check the private Canon plugin for an update, then run Startup Check and show the Cloud status report."
+    "request": "Verify Canon’s exact stable npm release, then run Startup Check and show the Cloud status report."
   }
 }
