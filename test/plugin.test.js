@@ -99,10 +99,12 @@ test('packed plugin retains canonical skills, assets and usable links', async ()
     const canon = assembled.operations.find(({ automationId }) => automationId === 'cloud-update');
     assert.equal(canon.kind, 'create');
     assert.equal(canon.task.name, '🤖 CLOUD UPDATE');
-    for (const outcome of ['UPDATED', 'UNCHANGED', 'INCOMPLETE', 'FAILED']) {
+    for (const outcome of ['VERIFIED', 'INCOMPLETE', 'FAILED']) {
       assert.ok(canon.task.prompt.includes(`CLOUD UPDATE · ${outcome}`));
     }
     assert.match(canon.task.prompt, /Run Startup Check and show the status report/);
+    assert.match(canon.task.prompt, /dist\.integrity/);
+    assert.doesNotMatch(canon.task.prompt, /\b(?:get_plugin_files|update_plugin)\b/);
     assert.equal(canon.task.enabled, true);
     assert.equal(canon.task.schedule.default_timezone, 'America/New_York');
     assert.match(canon.task.schedule.schedule, /FREQ=DAILY;BYHOUR=1;BYMINUTE=0;BYSECOND=0/);

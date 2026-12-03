@@ -29,11 +29,11 @@ refreshes the private 1Password Environment file.
 
 ## Automations
 
-| Automation                                          | Purpose                                                                                                                                | Worker group |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| [`automation-sync`](./prompts/automation-sync.md)   | Creates or updates the Dot’s schedules and verifies their worker bindings against the repository definitions.                          | `TANAABOT`   |
-| [`cloud-update`](./prompts/cloud-update.md)         | Checks the account’s Canon plugin for updates, applies an available stable release and reports the Cloud environment’s startup status. | `REPORTS`    |
-| [`instruction-sync`](./prompts/instruction-sync.md) | Compares the Dot’s saved instructions with the repository and proposes changes for operator approval.                                  | `TANAABOT`   |
+| Automation                                          | Purpose                                                                                                       | Worker group |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------ |
+| [`automation-sync`](./prompts/automation-sync.md)   | Creates or updates the Dot’s schedules and verifies their worker bindings against the repository definitions. | `TANAABOT`   |
+| [`cloud-update`](./prompts/cloud-update.md)         | Verifies Canon’s stable npm release and reports Cloud startup status without changing account plugins.        | `REPORTS`    |
+| [`instruction-sync`](./prompts/instruction-sync.md) | Compares the Dot’s saved instructions with the repository and proposes changes for operator approval.         | `TANAABOT`   |
 
 ## Skills
 
