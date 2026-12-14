@@ -36,7 +36,6 @@ Use the Dot's own computer only when its tools, account and permissions are veri
 - “Add this ordinary label” can use the connector if it can apply and verify the change.
 - If the connector cannot verify a requested label change, send the request to the worker before
   writing.
-- “Check whether this task is ready to close” goes to Canon Task Completion Check in Cloud.
 - If the worker cannot be verified for “Create a task,” report the blocker before writing.
 
 ## Cloud worker
