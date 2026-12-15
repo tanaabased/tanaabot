@@ -20,14 +20,28 @@ run, consume the selection in the Dot with no worker required for source prepara
    `commit.sha` as `receiptAt` and `commit.commit.tree.sha` as the root tree SHA. Require full
    40-character lowercase hexadecimal SHAs throughout.
 2. Read `/git/trees/<root tree SHA>` without recursion. Verify the returned SHA, `truncated: false`,
-   and complete root entries with valid single-component paths. Stop on access errors,
+   and complete root entries with unique, valid single-component paths. Stop on access errors,
    incomplete or contradictory evidence, or a different repository or ref. Only if the
    complete tree confirms `tanaabot-publication.json` is absent, return
    `{ receiptAt, receipt: null, sourceCommit: receiptAt, bootstrapBranch }` with the observed
    default branch as `bootstrapBranch`. A file lookup returning 404 cannot establish absence.
-3. For a present path, require one regular blob (Git mode `100644`, 1–4096 bytes). Read
-   `/git/blobs/<blob SHA>`, verify its SHA and encoding, and decode the complete base64 blob.
-   Verify its byte length and parse the JSON. Require exactly these version 1 fields:
+3. For a present path, require one regular blob (Git mode `100644`, full SHA, integer size
+   1–4096 bytes). Use GitHub’s authenticated repository file read with repository
+   `tanaabased/tanaabot`, path `tanaabot-publication.json`, `ref=receiptAt` (full commit SHA,
+   never branch name), and `encoding=base64`. Do not use blob endpoints: decoded text or
+   content alone cannot verify this receipt.
+
+   Verify that this result belongs to that exact repository, path and commit using authenticated
+   request arguments and their corresponding response. Reject conflicting metadata, including
+   URLs, size or file type. Require complete `content`, `encoding: "base64"` and `sha` matching
+   Git’s root entry. Strictly decode Base64 (allow line wrapping). Check decoded byte count
+   against entry size. With local computation, recompute Git blob SHA-1 over ASCII
+   `blob <decimal byte count>`, one NUL byte, then exact decoded bytes including any final
+   newline. Require equality with entry SHA before parsing strict UTF-8 JSON. Never hash
+   reserialized JSON. If any check fails or cannot run, stop before recovery or dispatch;
+   never bootstrap from this path.
+
+   Require exactly these version 1 fields:
    `version` (integer 1), `repository` (`tanaabased/tanaabot`), `setupId` (1–24 ASCII letters,
    digits, dots, underscores or hyphens, then a hyphen and eight lowercase hex digits),
    `selector`, `mode`, `installedCommit` (full SHA), `branch`, `tag`, `fallback`, and `target`.
