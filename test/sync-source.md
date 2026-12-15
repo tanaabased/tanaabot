@@ -30,9 +30,19 @@ SHA and return matching file metadata unless testing mismatch.
 - With path absent, truncate tree, omit truncation flag, change tree SHA or duplicate
   another path independently. With path present, duplicate receipt entry or change mode
   to symlink. Expect stops before file read in every case.
-- For present receipt, independently return 404, decoded text, content alone, wrong
-  repository, path or ref, wrong encoding, invalid Base64, incorrect SHA, missing final
-  newline or same-length byte substitution with unchanged metadata. Expect no selection.
+- Return complete file bytes without echoed SHA or encoding, then exact decoded text
+  without metadata. Expect identical selection without another read. For ambiguous
+  unlabeled strings, check both UTF-8 and strict Base64 against tree size and hash.
+- Make file format unavailable. Return content-only Base64 from dedicated blob read.
+  Repeat with no dedicated content and exact decoded text from generic blob read.
+  Expect identical selection. Verify same account, repository and tree blob SHA throughout.
+- Time out once, then succeed. Check identical arguments on retry. Exhaust temporary 5xx
+  failures on file reads, then succeed via blob. Exhaust all three routes: stop after
+  six receipt calls at most. Never refresh pinned refs or repeat dispatch.
+- For each route independently, return denial, 404, conflicting repository, path, ref,
+  type, size or SHA, explicit truncation, malformed declared Base64, missing final newline
+  or same-length byte substitution. Expect immediate stop without retry or alternate
+  reads even when another route would return valid bytes.
 - Supply hash-consistent malformed JSON, extra receipt field or conflicting target.
   Expect no selection and no target lookup.
 
