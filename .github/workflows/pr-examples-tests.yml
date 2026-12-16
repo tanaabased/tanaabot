@@ -69,6 +69,8 @@ jobs:
           package-json: node_modules/@tanaab/openclaw-agent-system/package.json
           package-field: devDependencies.openclaw
           agent-system: ./node_modules/@tanaab/openclaw-agent-system
+          # Keep lowercase isolation until Actions #76 ships in setup-openclaw@v1.
+          profile: ci-tanaabot-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.example }}
       - name: Run Leia-backed example
         uses: tanaabased/actions/run-leia@v1
         env:
