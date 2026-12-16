@@ -14,20 +14,46 @@ run, consume the selection in the Dot with no worker required for source prepara
 
 ## GitHub reads
 
+For transient GitHub read failures (timeout or temporary 5xx), retry each lookup at most once
+after brief backoff with identical arguments. Keep every resolved SHA fixed. Never retry or
+switch routes on denied access, 404, contradictory evidence or failed integrity checks.
+These retries apply only to source reads, never to dispatch or writes.
+
 1. Read `https://api.github.com/repos/tanaabased/tanaabot`. Verify its `full_name` and read
    `default_branch`. Use the same API root for the remaining reads. Read
    `/branches/<URL-encoded default_branch>`, verify the exact returned branch name, and retain
    `commit.sha` as `receiptAt` and `commit.commit.tree.sha` as the root tree SHA. Require full
    40-character lowercase hexadecimal SHAs throughout.
 2. Read `/git/trees/<root tree SHA>` without recursion. Verify the returned SHA, `truncated: false`,
-   and complete root entries with valid single-component paths. Stop on access errors,
+   and complete root entries with unique, valid single-component paths. Stop on access errors,
    incomplete or contradictory evidence, or a different repository or ref. Only if the
    complete tree confirms `tanaabot-publication.json` is absent, return
    `{ receiptAt, receipt: null, sourceCommit: receiptAt, bootstrapBranch }` with the observed
    default branch as `bootstrapBranch`. A file lookup returning 404 cannot establish absence.
-3. For a present path, require one regular blob (Git mode `100644`, 1–4096 bytes). Read
-   `/git/blobs/<blob SHA>`, verify its SHA and encoding, and decode the complete base64 blob.
-   Verify its byte length and parse the JSON. Require exactly these version 1 fields:
+3. For a present path, require one regular blob (Git mode `100644`, full SHA, integer size
+   1–4096 bytes). Prefer authenticated repository file reads for `tanaabased/tanaabot`,
+   path `tanaabot-publication.json`, `ref=receiptAt` (full commit SHA), `encoding=base64`.
+   If this format is unsupported, payload is absent (not empty or truncated), or transient
+   retries run out, try supported authenticated blob reads (dedicated, then generic
+   `/git/blobs/<blob SHA>`) under that same account and repository. Use only this verified
+   path’s tree entry SHA. Apply those same fallback conditions between routes. Try each
+   route at most once plus its transient retry. Stop before recovery or dispatch if none
+   supplies verifiable bytes. Never bootstrap for present paths.
+
+   Bind each response to its authenticated request and pinned tree entry. Missing redundant
+   metadata is fine. Before considering fallback, stop on conflicting repository, path,
+   ref, URL, type, size or blob SHA, explicit truncation or invalid declared encoding.
+   Use complete raw bytes unchanged, encode decoded text as UTF-8 without normalization,
+   or strictly decode Base64 (allow line wrapping). Follow response or connector encoding
+   when known. For unlabeled content with no defined representation, test only exact UTF-8
+   and valid Base64 interpretations and require exactly one match. Never trim, repair
+   newlines or reserialize JSON.
+
+   Require exact tree byte count and locally recomputed Git blob SHA-1 matching entry SHA:
+   hash ASCII `blob <decimal byte count>`, one NUL byte, then exact bytes. Stop immediately
+   on mismatch, unavailable computation or invalid UTF-8 JSON. Parse only verified bytes.
+
+   Require exactly these version 1 fields:
    `version` (integer 1), `repository` (`tanaabased/tanaabot`), `setupId` (1–24 ASCII letters,
    digits, dots, underscores or hyphens, then a hyphen and eight lowercase hex digits),
    `selector`, `mode`, `installedCommit` (full SHA), `branch`, `tag`, `fallback`, and `target`.
