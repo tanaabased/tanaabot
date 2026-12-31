@@ -11,10 +11,16 @@ import tarfile
 import unicodedata
 import zipfile
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 MANIFEST = ".codex-plugin/plugin.json"
 PACKAGE = "@tanaab/canon"
 MAX_BYTES = 128 * 1024 * 1024
+
+
+class File(NamedTuple):
+    data: bytes
+    executable: Optional[bool]
 
 
 def require(condition, reason):
@@ -46,7 +52,7 @@ def contents(data, npm=False):
     files = {}
     total = 0
 
-    def add(path, size, read):
+    def add(path, size, mode, read):
         nonlocal total
         total += size
         require(0 <= size and total <= MAX_BYTES and len(files) < 20000, "archive too large")
@@ -54,8 +60,9 @@ def contents(data, npm=False):
             require(path.startswith("package/"), "expected npm package root")
             path = path[len("package/"):]
         require(path not in files, "duplicate archive path")
-        files[path] = read()
-        require(len(files[path]) == size, "truncated archive entry")
+        data = read()
+        require(len(data) == size, "truncated archive entry")
+        files[path] = File(data, None if mode is None else bool(mode & 0o111))
 
     stream = io.BytesIO(data)
     if not npm and zipfile.is_zipfile(io.BytesIO(data)):
@@ -63,16 +70,18 @@ def contents(data, npm=False):
             for entry in archive.infolist():
                 if entry.is_dir():
                     continue
-                require(stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG),
-                        "non-regular ZIP entry")
-                add(entry.orig_filename, entry.file_size, lambda: archive.read(entry))
+                mode = entry.external_attr >> 16
+                require(stat.S_IFMT(mode) in (0, stat.S_IFREG), "non-regular ZIP entry")
+                # ZIPs from non-Unix hosts may have no POSIX permissions.
+                permissions = mode if entry.create_system == 3 and mode else None
+                add(entry.orig_filename, entry.file_size, permissions, lambda: archive.read(entry))
     else:
         with tarfile.open(fileobj=stream, mode="r:gz") as archive:
             for entry in archive:
                 if entry.isdir():
                     continue
                 require(entry.isreg() and not entry.issparse(), "non-regular tar entry")
-                add(entry.name, entry.size, lambda: archive.extractfile(entry).read())
+                add(entry.name, entry.size, entry.mode, lambda: archive.extractfile(entry).read())
     check_paths(files)
     return files
 
@@ -95,8 +104,8 @@ def package(registry, version, filename):
     if "shasum" in dist:
         require(hashlib.sha1(data).hexdigest() == dist["shasum"], "npm shasum mismatch")
     files = contents(data, npm=True)
-    metadata = json.loads(files["package.json"])
-    manifest = json.loads(files[MANIFEST])
+    metadata = json.loads(files["package.json"].data)
+    manifest = json.loads(files[MANIFEST].data)
     require(metadata["name"] == PACKAGE and metadata["version"] == version
             and manifest["name"] == "tanaab" and manifest["version"] == version,
             "package identity mismatch")
@@ -108,21 +117,27 @@ def snapshot(label):
     check_paths(item["path"] for item in inventory)
     files = contents(Path(label + ".archive").read_bytes())
     require({item["path"]: item["size_bytes"] for item in inventory}
-            == {name: len(data) for name, data in files.items()}, "inventory mismatch")
+            == {name: len(file.data) for name, file in files.items()}, "inventory mismatch")
     return files
 
 
 def compare(expected, observed):
-    # Plugin Creator may reserialize the compatibility manifest.
-    require(json.loads(expected[MANIFEST]) == json.loads(observed[MANIFEST]),
-            "manifest mismatch")
-    require(expected == {**observed, MANIFEST: expected[MANIFEST]}, "file content mismatch")
+    require(expected.keys() == observed.keys(), "file content mismatch")
+    for path, file in expected.items():
+        actual = observed[path]
+        if path == MANIFEST:
+            # Plugin Creator may reserialize the compatibility manifest.
+            require(json.loads(file.data) == json.loads(actual.data), "manifest mismatch")
+        else:
+            require(file.data == actual.data, "file content mismatch")
+        if file.executable is not None and actual.executable is not None:
+            require(file.executable == actual.executable, "executable flag mismatch")
 
 
 def settings(manifest):
     # Preserve the saved presentation across successive upgrades. Never mask
     # changes to capabilities or unfamiliar configuration fields.
-    config = json.loads(manifest)
+    config = json.loads(manifest.data)
     config.pop("description", None)
     for field in ("shortDescription", "longDescription", "defaultPrompt", "websiteURL"):
         config["interface"].pop(field, None)
@@ -143,11 +158,12 @@ def run(mode, installed):
     require(settings(current[MANIFEST]) == settings(baseline[MANIFEST]), "plugin settings drift")
     require({**settings(baseline[MANIFEST]), "version": latest} == settings(candidate[MANIFEST]),
             "plugin settings changed")
-    require(all(current[path] == data for path, data in baseline.items() if path != MANIFEST),
+    require(all(current[path].data == file.data for path, file in baseline.items() if path != MANIFEST),
             "package file content mismatch")
-    saved = json.loads(current[MANIFEST])
-    candidate[MANIFEST] = json.dumps({**saved, "version": latest}, ensure_ascii=False).encode()
-    retained = {path: data for path, data in current.items() if path not in baseline}
+    saved = json.loads(current[MANIFEST].data)
+    candidate[MANIFEST] = candidate[MANIFEST]._replace(
+        data=json.dumps({**saved, "version": latest}, ensure_ascii=False).encode())
+    retained = {path: file for path, file in current.items() if path not in baseline}
     require(not retained.keys() & candidate.keys(), "unrelated file collision")
     expected = {**retained, **candidate}
     check_paths(expected)
@@ -163,10 +179,11 @@ def run(mode, installed):
 
     require(mode == "prepare", "expected check, prepare or verify")
     with tarfile.open("update.tgz", "x:gz") as archive:
-        for path, data in candidate.items():
+        for path, file in candidate.items():
             entry = tarfile.TarInfo(path)
-            entry.size = len(data)
-            archive.addfile(entry, io.BytesIO(data))
+            entry.mode = 0o755 if file.executable else 0o644
+            entry.size = len(file.data)
+            archive.addfile(entry, io.BytesIO(file.data))
     compare(candidate, contents(Path("update.tgz").read_bytes()))
     return {"version": latest, "status": "prepared", "files": len(expected),
             "delete_paths": sorted(baseline.keys() - candidate.keys())}

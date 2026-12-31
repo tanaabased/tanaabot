@@ -34,7 +34,8 @@ version and give me the plugin link and any remaining enablement step.
 
 In a fresh chat, ask “Is `tanaab-skill-advisor` available in this chat’s skill catalog?”
 
-For automatic upgrades, confirm the existing private Canon plugin in the owning Dot and
+For automatic upgrades, ensure the owning Dot has Python 3.9 or later.
+Confirm the existing private Canon plugin there and
 approve stable updates to that plugin through the account's controls. Keep the binding private.
 If the Dot reports a missing binding or a required interactive approval, resolve it there.
 Cloud Update checks startup independently of the account update.
@@ -88,7 +89,8 @@ recreate it.
 The following commands prepare contributors to edit and validate the repository. Cloud runtime
 setup follows the onboarding instructions above.
 
-Use the runtimes declared in [`.bun-version`](./.bun-version) and [`.node-version`](./.node-version):
+Use the runtimes declared in [`.bun-version`](./.bun-version) and [`.node-version`](./.node-version).
+`bun run test` also requires Python 3.9 or later on your path as `python3`.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts

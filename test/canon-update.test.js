@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,14 +27,31 @@ async function fixture() {
   const cwd = mkdtempSync(join(tmpdir(), 'canon-update-'));
 
   const save = (name, data) => writeFileSync(join(cwd, name), data);
+  function python(source, input, ...args) {
+    return execFileSync('python3', ['-I', '-c', source, ...args], { cwd, input });
+  }
   const registry = { 'dist-tags': { latest }, versions: {} };
   const metadata = () => save('registry.json', JSON.stringify(registry));
-  async function pack(version, entries) {
+  async function pack(version, entries, executable) {
     const archive = new Archive(
       Object.fromEntries(Object.entries(entries).map(([path, data]) => ['package/' + path, data])),
       { compress: 'gzip' },
     );
-    const bytes = await archive.bytes();
+    let bytes = await archive.bytes();
+    if (executable) {
+      bytes = python(
+        `
+import sys, tarfile
+src = tarfile.open(fileobj=sys.stdin.buffer, mode='r|gz')
+with src, tarfile.open(fileobj=sys.stdout.buffer, mode='w|gz') as dest:
+    for entry in src:
+        entry.mode = 0o7755 if entry.name == sys.argv[1] else 0o664
+        dest.addfile(entry, src.extractfile(entry))
+`,
+        bytes,
+        'package/' + executable,
+      );
+    }
     save(version === latest ? 'latest.tgz' : 'installed.tgz', bytes);
     registry.versions[version] = {
       name: '@tanaab/canon',
@@ -73,6 +90,7 @@ async function fixture() {
   await pack(latest, files(latest));
   return {
     pack,
+    python,
     run,
     snapshot,
     save,
@@ -85,7 +103,7 @@ async function fixture() {
   };
 }
 
-test('checks integrity even on a no-op and never uploads equal or older versions', async () => {
+test('should check integrity on a no-op and prepare no archive for equal or older versions', async () => {
   using context = await fixture();
   const { run, registry, metadata, cwd } = context;
   assert.equal(run('check', latest).status, 'current');
@@ -110,7 +128,44 @@ test('checks integrity even on a no-op and never uploads equal or older versions
   run('check', latest, /integrity mismatch/);
 });
 
-test('overlays a newer package, removes only obsolete files and verifies the entire saved release', async () => {
+test('should preserve executable files, strip unsafe modes and detect lost execute bits', async () => {
+  using context = await fixture();
+  const { pack, python, snapshot, run, cwd, save } = context;
+  const candidate = { ...files(latest), 'bin/merge.ts': '#!/usr/bin/env bun' };
+  await pack(previous, files(previous));
+  await pack(latest, candidate, 'bin/merge.ts');
+  await snapshot('before', files(previous));
+  run('prepare');
+  const modes = JSON.parse(
+    python(`
+import json, tarfile, zipfile
+with tarfile.open('update.tgz') as archive:
+    print(json.dumps({entry.name: entry.mode for entry in archive}))
+    for name, host in [('no-modes.zip', 0), ('stripped.zip', 3)]:
+        with zipfile.ZipFile(name, 'w') as snapshot:
+            for entry in archive:
+                item = zipfile.ZipInfo(entry.name)
+                item.create_system = host
+                item.external_attr = 0o100644 << 16 if host == 3 else 0x20
+                snapshot.writestr(item, archive.extractfile(entry).read())
+`),
+  );
+  assert.equal(modes['bin/merge.ts'], 0o755);
+  assert.equal(modes['new.md'], 0o644);
+  const upload = readFileSync(join(cwd, 'update.tgz'));
+  const entries = await new Archive(upload).files();
+  candidate[manifest] = await entries.get(manifest).text();
+  await snapshot('after', candidate);
+  run('verify', previous, /executable flag mismatch/);
+  save('after.archive', upload);
+  assert.equal(run('verify').status, 'verified');
+  save('after.archive', readFileSync(join(cwd, 'stripped.zip')));
+  run('verify', previous, /executable flag mismatch/);
+  save('after.archive', readFileSync(join(cwd, 'no-modes.zip')));
+  assert.equal(run('verify').status, 'verified');
+});
+
+test('should overlay a newer package, remove only obsolete files and verify the entire saved release', async () => {
   using context = await fixture();
   const { pack, snapshot, run, cwd, save } = context;
   const extra = { 'personal.md': 'mine' };
@@ -139,7 +194,7 @@ test('overlays a newer package, removes only obsolete files and verifies the ent
   run('verify', previous, /file content mismatch/);
 });
 
-test('stops before packaging for uncertain ownership, unsafe paths and presentation changes', async () => {
+test('should stop before packaging for uncertain ownership, unsafe paths and presentation changes', async () => {
   using context = await fixture();
   const { pack, snapshot, run } = context;
   await pack(previous, files(previous));
