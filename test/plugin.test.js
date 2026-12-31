@@ -1,5 +1,6 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -99,12 +100,25 @@ test('packed plugin retains canonical skills, assets and usable links', async ()
     const canon = assembled.operations.find(({ automationId }) => automationId === 'cloud-update');
     assert.equal(canon.kind, 'create');
     assert.equal(canon.task.name, '🤖 CLOUD UPDATE');
-    for (const outcome of ['VERIFIED', 'INCOMPLETE', 'FAILED']) {
-      assert.ok(canon.task.prompt.includes(`CLOUD UPDATE · ${outcome}`));
+    function splitRequest(task) {
+      const [coordinator, request] = task.prompt.split('## Worker request\n\n```json\n');
+      return { coordinator, worker: JSON.parse(request.split('\n```')[0]) };
     }
-    assert.match(canon.task.prompt, /Run Startup Check and show the status report/);
-    assert.match(canon.task.prompt, /dist\.integrity/);
-    assert.doesNotMatch(canon.task.prompt, /\b(?:get_plugin_files|update_plugin)\b/);
+    const { coordinator, worker } = splitRequest(canon.task);
+    assert.equal(worker.thread.id, 'fixture-worker-cloud-update');
+    assert.match(coordinator, /get_plugin_files/);
+    assert.match(coordinator, /next_offset/);
+    assert.match(coordinator, /dist\.integrity/);
+    assert.match(coordinator, /expected_release_id/);
+    assert.match(coordinator, /delete_paths/);
+    const helper = readFileSync(join(payload, 'scripts/canon-update.py'));
+    assert.ok(coordinator.includes(createHash('sha256').update(helper).digest('hex')));
+    assert.match(worker.prompt, /Run Startup Check and show the status report/);
+    assert.match(worker.prompt, /regardless of the owning Dot/);
+    assert.doesNotMatch(
+      worker.prompt,
+      /get_plugin_files|update_plugin|canon-update\.py|expected_release_id/,
+    );
     assert.equal(canon.task.enabled, true);
     assert.equal(canon.task.schedule.default_timezone, 'America/New_York');
     assert.match(canon.task.schedule.schedule, /FREQ=DAILY;BYHOUR=1;BYMINUTE=0;BYSECOND=0/);
@@ -118,8 +132,11 @@ test('packed plugin retains canonical skills, assets and usable links', async ()
     assert.match(instructions.task.schedule.schedule, /FREQ=DAILY;BYHOUR=1;BYMINUTE=0;BYSECOND=0/);
     assert.match(instructions.task.prompt, /skills\/instruction-sync\/SKILL\.md/);
     assert.match(instructions.task.prompt, /## Owning Dot/);
+    for (const other of [sync, instructions]) {
+      assert.doesNotMatch(other.task.prompt, /update_plugin|canon-update\.py/);
+    }
     for (const other of [sync, canon]) {
-      assert.doesNotMatch(other.task.prompt, /skills\/instruction-sync\/|## Owning Dot/);
+      assert.doesNotMatch(other.task.prompt, /skills\/instruction-sync\//);
     }
     const existingTasks = [
       { id: 'unrelated', task: { name: 'Weekly reminder', prompt: 'Review the calendar.' } },
@@ -134,6 +151,18 @@ test('packed plugin retains canonical skills, assets and usable links', async ()
       rerun.operations.map(({ kind, nativeId, task }) => ({ kind, nativeId, task })),
       existingTasks.slice(1).map(({ id, task }) => ({ kind: 'unchanged', nativeId: id, task })),
     );
+    const revised = planSync({
+      ...input,
+      existingTasks,
+      partials: { ...input.partials, 'cloud-update': 'Revised account checks.' },
+    }).operations.filter(({ kind }) => kind === 'update');
+    assert.deepEqual(
+      revised.map(({ nativeId }) => nativeId),
+      ['native-cloud-update'],
+    );
+    const [changed] = revised;
+    assert.deepEqual(changed.task.schedule, canon.task.schedule);
+    assert.deepEqual(splitRequest(changed.task).worker.thread, worker.thread);
     const restored = planSync({
       ...input,
       id: 'cloud-update',
@@ -159,6 +188,11 @@ test('packed plugin retains canonical skills, assets and usable links', async ()
       }
     }
 
+    const guidance = readFileSync(join(payload, 'dotfiles/ai/.codex/AGENTS.md'), 'utf8');
+    assert.match(guidance, /tanaab-render-model-template/);
+    const author = readFileSync(join(skills, 'skill-author/SKILL.md'), 'utf8');
+    assert.match(author, /tanaab-skill-advisor/);
+    assert.match(author, /--org tanaab --namespace tanaabot --container codex-plugin/);
     for (const file of readdirSync(payload, { recursive: true }).filter((name) =>
       name.endsWith('.md'),
     )) {

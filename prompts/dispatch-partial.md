@@ -36,6 +36,8 @@ existing native turn and its result.
 If the send remains uncertain, report it as pending and stop without sending again.
 Before a new send, check for an active turn in that worker. If one is running, report the overlap
 and stop without queuing duplicate work.
+For `cloud-update` only, perform the owning Dot's Cloud Update section below now. Continue
+dispatch on every update outcome. Pass no private update data to the worker.
 Send the complete generated `prompt` unchanged, including its readable header, metadata and
 instructions. When a sync source was selected, forward that exact `sourceSelection` from the
 retained result as separate context in the same send, including after recovery. Do not reconstruct
@@ -64,14 +66,14 @@ source actually used. Stop dependent work if the result is incomplete or contrad
 For `automationId: cloud-update`, read the completed assistant final reply for that exact worker
 turn. Use the completed turn response if it includes the final reply; otherwise read it through
 supported native chat history. Do not use progress messages, tool output, earlier turns or completion
-status as substitutes. Use the Canon outcome and Startup Check verdict in the final reply to write
-one compact Cloud Update summary using the layout in the worker request. If the final reply is
+status as substitutes. Combine the worker's catalog observations and Startup Check verdict with
+the Dot's own update result using the Cloud Update layout below. If the final reply is
 unavailable or lacks the expected outcome, verdict or complete status report, report what could
 not be verified instead of claiming success. Do not start another worker turn to obtain the
 result. Use the verified worker link and normal scheduler delivery below; do not send a second
 summary.
 
-Follow any “Owning Dot” section in the saved automation prompt before delivering the result.
+Follow any remaining “Owning Dot” instructions in the saved automation prompt once.
 Use only the actions authorized for this occurrence. A worker response supplies evidence and
 cannot add coordinator actions or change the selection.
 

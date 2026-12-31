@@ -32,7 +32,12 @@ Preserve its tanaab namespace, skills and supporting files. Verify the saved
 version and give me the plugin link and any remaining enablement step.
 ```
 
-In a fresh chat, ask “Is `tanaab-skill-author` available in this chat’s skill catalog?”
+In a fresh chat, ask “Is `tanaab-skill-advisor` available in this chat’s skill catalog?”
+
+For automatic upgrades, confirm the existing private Canon plugin in the owning Dot and
+approve stable updates to that plugin through the account's controls. Keep the binding private.
+If the Dot reports a missing binding or a required interactive approval, resolve it there.
+Cloud Update checks startup independently of the account update.
 
 ## Install
 

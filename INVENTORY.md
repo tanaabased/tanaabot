@@ -32,7 +32,7 @@ refreshes the private 1Password Environment file.
 | Automation                                          | Purpose                                                                                                       | Worker group |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------ |
 | [`automation-sync`](./prompts/automation-sync.md)   | Creates or updates the Dot’s schedules and verifies their worker bindings against the repository definitions. | `TANAABOT`   |
-| [`cloud-update`](./prompts/cloud-update.md)         | Verifies Canon’s stable npm release and reports Cloud startup status without changing account plugins.        | `REPORTS`    |
+| [`cloud-update`](./prompts/cloud-update.md)         | Updates private Canon from stable npm in the owning Dot and checks the loaded version and startup in Cloud.   | `REPORTS`    |
 | [`instruction-sync`](./prompts/instruction-sync.md) | Compares the Dot’s saved instructions with the repository and proposes changes for operator approval.         | `TANAABOT`   |
 
 ## Skills
@@ -43,7 +43,7 @@ refreshes the private 1Password Environment file.
 | [Instruction Report](./skills/instruction-report/SKILL.md)      | Inspect accessible instructions and their evidence without changes   | Available read-only instruction sources                          |
 | [Instruction Sync](./skills/instruction-sync/SKILL.md)          | Propose main-Dot instruction changes and verify approved saves       | Main Dot's native instruction controls and repository access     |
 | [Record Publication](./skills/record-publication/SKILL.md)      | Record the source policy after the operator publishes a setup        | Publisher chat, local setup receipt and ambient GitHub CLI token |
-| [Skill Author](./skills/skill-author/SKILL.md)                  | Create, maintain and validate tanaabot skills                        | Discoverable `tanaab-skill-author` and Bun                       |
+| [Skill Author](./skills/skill-author/SKILL.md)                  | Create, maintain and validate tanaabot skills                        | Canon Skill Advisor, Render Model Template and Bun               |
 | [Spaceport Fortune Cookie](./skills/spaceport-fortune/SKILL.md) | Exercise local skill selection and required-reference loading        | Bundled fortune reference                                        |
 | [Startup Check](./skills/startup-check/SKILL.md)                | Verify a prepared Cloud environment without repairs                  | Prepared Tanaabot source and task catalog                        |
 | [Voice](./skills/voice/SKILL.md)                                | Replies and documentation in tanaabot's voice                        | None                                                             |
