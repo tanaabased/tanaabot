@@ -16,7 +16,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@tanaab/openclaw-agent-system": "github:tanaabased/openclaw-agent-system#504bc0a94b6ff9c1b2df48eb253c8d40a82ba5b0",
+    "@tanaab/openclaw-agent-system": "github:tanaabased/openclaw-agent-system#24c052b9f1b3405da17f484b161f93295f35a469",
     "pg": "8.23.1",
     "pg-connection-string": "2.14.1"
   },
