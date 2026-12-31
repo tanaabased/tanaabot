@@ -13,6 +13,23 @@
 - For PostgreSQL work in Cloud, read `instructions/postgresql.md` in the prepared Tanaabot checkout
   when that guidance has not already been loaded.
 
+## Canon for project work
+
+Follow explicit user direction first, then the root `AGENTS.md` Canon policy, then GitHub
+defaults. By default skip upstream forks. Otherwise apply Canon for `tanaabased` and `pirog`,
+ask once per scope and wait for agreement for `lando`, and skip elsewhere. Respect local
+rules and permissions throughout. Carry the decision into delegated work.
+
+On apply, use relevant `tanaab-*` skills. Check **Making changes** in `AGENTS.md` for guides
+under `contributing/` at the documentation source root (usually `docs/`). Invoke
+`tanaab-render-model-template` before rendering or refreshing a file from a `.mtpl.txt`
+template, including through a guide. Inspecting or editing the template itself needs no
+rendering. On skip, follow local conventions alone.
+
+Source: [Canon 1.0.0 UserPromptSubmit guidance](https://github.com/tanaabased/canon/blob/487b8b51a7e2e92ac7c91a022e093b9dc534a7f0/hooks/model-template.js)
+and [owner defaults](https://github.com/tanaabased/canon/blob/487b8b51a7e2e92ac7c91a022e093b9dc534a7f0/references/project-canon.json).
+See the [standards](https://github.com/tanaabased/canon/tree/487b8b51a7e2e92ac7c91a022e093b9dc534a7f0/standards).
+
 ## Accounts and authority
 
 Apply these rules to work designated as Tanaabot by the operator or trusted runtime. Keep the

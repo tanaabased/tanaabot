@@ -1,130 +1,104 @@
 ---
 name: tanaabot-skill-author
-description: Tanaabot's skill authoring, validation and optimization using Canon's shared methods. Use when creating or maintaining skills for this profile.
+description: Create, review, normalize or validate Tanaabot skills with Canon while preserving Tanaabot names, branding and packaging.
 license: MIT
 metadata:
-  type: meta
+  type: operation
+  org: tanaab
   owner: tanaab
-  tags:
-    - tanaab
-    - meta
-    - skills
+  tags: [skills, discovery]
+  status: needs-review
   openclaw:
     emoji: '🛠️'
     homepage: https://github.com/tanaabased/tanaabot/tree/main/skills/skill-author
     requires:
-      bins:
-        - bun
+      bins: [bun]
 ---
+
+<!--
+model-template: skill-operation.md.mtpl.txt
+model-template-partials: [skill-packaged-execution.md.mtpl.txt, skill-output.md.mtpl.txt]
+model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+-->
 
 # Tanaabot Skill Author
 
-## Overview
+## Modes
 
-Apply tanaabot's names and presentation to Canon's skill-authoring workflow. Canon owns the
-standard, templates, scaffolder and validator; this skill owns the profile's customization.
+| Mode        | Effect                                                | Instructions                  |
+| ----------- | ----------------------------------------------------- | ----------------------------- |
+| `write`     | Create or update the requested Tanaabot skill.        | [Workflow](#workflow)         |
+| `review`    | Check the skill and its callers without edits.        | [Workflow](#workflow)         |
+| `normalize` | Review, then apply and verify authorized corrections. | [Workflow](#workflow)         |
+| `validate`  | Check existing files without edits.                   | [Verification](#verification) |
 
-## Required Reading
+Use `preview` with write or normalize to show proposed changes without writing.
 
-Read and apply each applicable document before dependent work. Reuse complete reads already in context.
+## Target and inputs
 
-- **Always:** Locate `tanaab-skill-author` in the host's available skill catalog, allowing host-qualified
-  names such as `tanaab:tanaab-skill-author`, read its full
-  `SKILL.md` and follow its applicable Required Reading. Resolve its policies, templates and scripts
-  from that discovered installation. The [upstream source](https://github.com/tanaabased/canon/tree/main/skills/skill-author)
-  identifies the dependency; a link or remembered path does not replace the installed instructions.
-- **Before writing human-facing prose:** Read and apply [Tanaabot Voice](../voice/SKILL.md), including
-  its samples when calibrating the voice.
-
-If Canon is unavailable or lacks custom namespace/container support, report the missing dependency
-before changing skills. Do not recreate its tools or silently substitute another authoring contract.
-
-## When to Use
-
-Create, standardize, validate or optimize tanaabot's repository skill collection.
-
-## When Not to Use
-
-Ordinary product work, executing a skill's task, or authoring for another project with its own
-identity and policy. Follow that project's authoring guidance instead.
-
-## Evaluation Criteria
-
-Preserve tanaabot's public names, voice and artwork while applying Canon's structural contract.
-Keep skill ownership (`tanaab`) separate from its public namespace (`tanaabot`).
-
-## Anti-Patterns
-
-- Copying Canon's standards, templates, scaffolding code or validators into this plugin.
-- Hardcoding a cache version, home directory or sibling checkout as a dependency.
-- Carrying over another profile's identity, voice, artwork or operating permissions.
-- Shipping symlinked assets or assuming development dependencies will be installed by the consumer.
-
-## Iteration Loop
-
-Follow Canon's authoring and validation loop with the customization below. Validation-only requests
-remain read-only. A structural check does not prove that a future agent will follow the instructions.
+Use the requested Tanaabot checkout, skill directory and intended behavior. Follow other
+projects' own authoring guidance. Read `tanaabot-voice` from the same Tanaabot revision
+before writing prose. Use normal sentence capitalization.
 
 ## Workflow
 
-1. Load the discovered Canon Skill Author and its applicable policies. Use its create, standardize,
-   validate or optimize workflow; keep the shared method with its owner.
-2. Keep canonical skills under `skills/` in unprefixed folders. Pass
-   `--owner tanaab --namespace tanaabot --container codex-plugin` to Canon's scaffolder and validator
-   for its unprefixed-folder contract. Maintain and package this single tree directly. Keep `tanaabot-`
-   machine names and prompts. Explicit Cloud loading does not require plugin installation. For scaffolding, also pass
-   `--brand-color '#00ebfd'` and an explicit source homepage matching the skill's repository path.
-   Choose the type, category, emoji and description for the actual skill; apply the skill naming
-   rules below to its display name, heading and inventory label. Use normal
-   sentence capitalization in prose.
-3. Use regular-file copies of the repository root's `assets/composer-icon.svg` and
-   `assets/icon-large.png` in each skill's `assets/` directory. Set `icon_small` to
-   `./assets/composer-icon.svg` and `icon_large` to `./assets/icon-large.png`. Keep the circle PNG
-   for the profile avatar. Review packed resources when changing assets or package selection.
-4. Run Canon's validator from the discovered installation with the same explicit owner, namespace
-   and container. Review warnings and manual checks, then run the target repository's applicable
-   checks. Respect the operator's commit, publication and installation boundaries.
+### Resolve Canon
 
-### Skill names
+1. Locate `tanaab-skill-advisor` in the host catalog, allowing plugin qualification.
+   Read its full instructions and the primary guide it selects by the target's job.
+   Resolve guides, templates and scripts from that same installation. For reader-only
+   access, follow the advisor's **Packaged Command Execution** instructions, including
+   verification against `runtime-files.json`.
+2. From the target repository, set `validator` to the absolute path of the advisor's
+   `scripts/validate-skill.js`. Check `bun --no-install "$validator" --help` for the
+   options below before editing. Use the advisor's corresponding mode for writing,
+   review or normalization. For validation alone, proceed to [Verification](#verification).
+3. Invoke `tanaab-render-model-template` before creating or refreshing a file from the
+   selected guide's type template, `readme.md.mtpl.txt` with its skill layout or
+   `openai.yaml.mtpl.txt`. Follow the guide for any additional files. Keep local choices
+   on updates. Do not copy Canon's authoring tools or standards into this plugin.
 
-Choose one base title for each skill and use it consistently across its human-facing names.
+### Execute the requested mode
 
-| Surface                    | Rule                                   | Example                     |
-| -------------------------- | -------------------------------------- | --------------------------- |
-| Repository inventory label | Base title only                        | Instruction Sync            |
-| `SKILL.md` H1              | `Tanaabot ` followed by the base title | Tanaabot Instruction Sync   |
-| `interface.display_name`   | Exactly match the H1 text              | Tanaabot Instruction Sync   |
-| Frontmatter machine name   | Keep the `tanaabot-` namespace         | `tanaabot-instruction-sync` |
+- Keep a single canonical `skills/<slug>/` tree. Use `tanaabot-<slug>` in frontmatter and
+  `$tanaabot-<slug>` in the default prompt. Use `metadata.org: tanaab` for the publisher.
+  Choose the current type, editorial status, tags and emoji for the job. Preserve assigned
+  ownership and host requirements. Set the homepage to the skill directory on
+  `https://github.com/tanaabased/tanaabot/tree/main/skills/`.
+- Use the same base title throughout. For example, link **Instruction Sync** in
+  `INVENTORY.md`, and use **Tanaabot Instruction Sync** for the H1 and
+  `interface.display_name`. Update affected callers and keep the inventory sorted.
+- Set `brand_color` to `#00ebfd`. Copy the repository's `assets/composer-icon.svg` and
+  `assets/icon-large.png` as regular files into the skill's `assets/`. Use
+  `./assets/composer-icon.svg` and `./assets/icon-large.png` for the small and large icons.
+  Reserve the circle PNG for the profile avatar.
 
-Derive inventory labels by removing only the leading `Tanaabot ` from the full title. Do not
-independently abbreviate or rename them. The inventory already supplies the project context;
-headings and display names must identify the skill when viewed alone or in a mixed catalog.
-Keep unprefixed folders and namespaced invocation IDs unchanged during a display-name cleanup.
+## Verification
 
-## Review Criteria
+Resolve Canon first. Set `target` to the absolute skill directory. Run this read-only check
+from the project root for each changed skill. For a preview, inspect the proposed result
+without writing it or claiming it passed the command.
 
-- **Inspect:** Read this customization and the affected skills' identities, voice references,
-  display metadata and bundled assets alongside the installed Canon owner.
-- **Compare:** Check namespace/container support, required-reading coverage and local policy against
-  Canon. Identify copied methods, incorrect profile branding, broken resources and overlapping skill scope.
-- **Recommend:** Preserve aligned customizations; reconcile conflicts and remove duplicated methods
-  rather than maintaining a local fork. Keep the review read-only until changes are authorized.
-- **Apply:** Make the authorized corrections in the smallest owning surface and update affected
-  names, links, prompts and package entries together.
-- **Verify:** Run Canon's validator for changed skills and check affected packed resources. Report
-  structural checks separately from native discovery and instruction-following trials.
+```sh
+bun --no-install "$validator" --skill-dir "$target" --org tanaab --namespace tanaabot --container codex-plugin
+```
 
-## Bundled Resources
+Require `status: ok` and review warnings and manual checks. Compare prompt, titles, homepage,
+reading triggers and artwork with the intended behavior. Run the repository checks and verify
+the extracted npm package contains the canonical tree and regular assets without checkout
+dependencies. Test a matching request and a near miss separately from structural validation.
 
-- `agents/openai.yaml`, `assets/composer-icon.svg` and `assets/icon-large.png`: Tanaabot discovery and presentation.
-- [Tanaabot Voice](../voice/SKILL.md): Human-facing expression.
+## Failure handling
 
-## Validation
+Stop affected changes if a required skill, guide, command, option or integrity check is
+unavailable or fails. Report what needs attention. Inspect partial edits before resuming.
+Keep validation read-only and respect separate commit, publication and installation permissions.
 
-Run the shared validator for each changed skill with the explicit tanaab owner, tanaabot namespace
-and its selected container. Review scope, reading triggers, names, prompts, homepages and icon resolution.
-For plugin skills, confirm the extracted package retains the resources without checkout dependencies
-or symlinks. Keep the canonical `skills/` tree in the npm payload and plugin-managed paths;
-no relocation build or second copy is needed.
-Report missing Canon tools and unrun native or instruction-following trials plainly; do not treat
-package validation as installation or behavioral proof.
+## Output
+
+<!-- model-template-partial: skill-output.md.mtpl.txt -->
+
+Report the affected skills, proposed or actual changes, validation findings and any remaining
+action in chat. Distinguish package checks from live discovery and instruction-following trials.
+
+<!-- /model-template-partial -->

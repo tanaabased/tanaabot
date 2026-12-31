@@ -1,50 +1,64 @@
 ---
 name: tanaabot-startup-check
-description: Verify a prepared Tanaabot Cloud environment and explicitly load its local skill metadata without changing files or settings. Use as its direct-path Start skill, during onboarding or for a requested startup health check.
+description: Check Tanaabot Cloud readiness and load local skill metadata at startup or on request. Report the loaded Canon catalog without changing settings.
 license: MIT
 metadata:
   type: generic
+  org: tanaab
+  status: needs-review
   owner: tanaab
   tags:
-    - tanaab
-    - generic
     - environment
   openclaw:
     emoji: '🩺'
     homepage: https://github.com/tanaabased/tanaabot/tree/main/skills/startup-check
 ---
 
+<!--
+model-template: skill-generic.md.mtpl.txt
+model-template-partials: [skill-packaged-execution.md.mtpl.txt, skill-output.md.mtpl.txt]
+model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+-->
+
 # Tanaabot Startup Check
 
-## Overview
+## Modes
+
+| Mode    | Effect                                                                            | Instructions          |
+| ------- | --------------------------------------------------------------------------------- | --------------------- |
+| `check` | Inspect the prepared environment and load the local skill inventory in this chat. | [Workflow](#workflow) |
+
+## Scope
 
 Check the prepared Tanaabot Cloud environment and installed dotfiles, explicitly load local Tanaabot
 skill metadata into this chat, and check Canon's separate catalog availability.
 Verification never provisions, upgrades, switches revisions, binds Agent System or activates schedules.
 
-## Required Reading
-
-- **Always:** Read and apply [Tanaboot CLI options](../../TANABOOT.md#cli-options) for check behavior and limits.
-- **When available in the task catalog:** Read Canon's `tanaab-plugin-info` skill from that catalog
-  before obtaining Canon metadata.
-- **Before continuing a fresh Cloud task:** Read and apply the installed
-  [global guidance](../../dotfiles/ai/.codex/AGENTS.md) after verifying its link in step 3.
-- **Before reporting:** Read and apply [Tanaabot Voice](../voice/SKILL.md).
-- **Before assigning results or composing the card:** Read and apply the
-  [startup report contract](./references/startup-report.md).
-- **Before checking private networking:** Read the Networking and VPN references from the
-  available Cloud Environment Runtime skill.
-
-## When to Use
+### When to use
 
 - Starting a fresh task in a prepared Tanaabot Cloud environment through its Start skill.
 - An explicit request to verify an existing Tanaabot Cloud installation.
 - A request for the startup status report, including “show details.”
 
-## When Not to Use
+### When not to use
 
 Installation, repair, updates, publishing an environment or proving a safe setup rerun. Those need
 separate operator-authorized scope. This skill inspects the saved installation only.
+
+## Inputs
+
+Read the following resources from the prepared checkout or current catalog as indicated.
+
+- **Always:** Read and apply the **CLI options** in `TANABOOT.md` for check behavior and limits.
+- **When available in the task catalog:** Read Canon's `tanaab-plugin-info` skill from that catalog
+  before obtaining Canon metadata.
+- **Before continuing a fresh Cloud task:** Read and apply the installed
+  global guidance in `dotfiles/ai/.codex/AGENTS.md` after verifying its link in step 3.
+- **Before reporting:** Read and apply `tanaabot-voice` from `skills/voice/SKILL.md`.
+- **Before assigning results or composing the card:** Read and apply the
+  [startup report contract](./references/startup-report.md).
+- **Before checking private networking:** Read the Networking and VPN references from the
+  available Cloud Environment Runtime skill.
 
 ## Workflow
 
@@ -101,7 +115,7 @@ separate operator-authorized scope. This skill inspects the saved installation o
    Success means explicit local loading, not native catalog discovery. Do not require Tanaabot
    catalog entries, register skills, fetch a newer revision or require a plugin installation.
 5. For **Canon skills**, look for machine names starting with `tanaab-` in the current task's
-   catalog, allowing host qualification such as `tanaab:tanaab-skill-author`. Use plugin ownership
+   catalog, allowing host qualification such as `tanaab:tanaab-skill-advisor`. Use plugin ownership
    metadata when available to exclude unrelated matches. A nonempty matching catalog establishes
    basic availability only, not ownership from the prefix alone or completeness of a Canon release.
    An accessible catalog with no matches fails this section; unavailable catalog evidence leaves it
@@ -117,6 +131,7 @@ separate operator-authorized scope. This skill inspects the saved installation o
    task launcher using step 3. Reuse its successful environment check; if loading failed or remains
    unverified, leave commit identity unverified and continue independent identity checks. Do not
    manually source the loader or set overrides to make verification pass. Once loading is verified, run
+   the [Git identity check](./scripts/git-identity.js) with
    `bun --no-env-file <prepared-checkout>/skills/startup-check/scripts/git-identity.js <prepared-checkout>`
    through the same unmodified task launcher, during both post-install review and fresh-chat startup.
    It uses `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` to compare actual commit
@@ -185,23 +200,7 @@ separate operator-authorized scope. This skill inspects the saved installation o
    if either check fails or cannot run, such as enrollment pending, proxy refused access, or database
    authentication rejected. Keep raw service output and credentials private.
 
-8. Compose the startup card using the report contract. Show all seven status rows together.
-   Below them, list any notes by section, with ❌ errors first, then ⚠️ warnings, then ℹ️ information
-   such as verified identity-only Git drift. Omit **NOTES** when empty. Append at most one selected
-   status report using the contract’s seven H3 sections, including on partial or failed runs.
-   Retain revision and diagnostic
-   evidence in the working context without creating a receipt or printing routine success details. A script
-   returns an exit code; this skill reports the overall result in its response. Do not turn missing
-   evidence into a pass or expose private configuration and credentials.
-
-## Bundled Resources
-
-- [Tanaboot](../../tanaboot.sh): Shared host and agent readiness checks.
-- [Git identity check](./scripts/git-identity.js): Actual commit identity, signing settings and source-drift classification.
-- [Tanaabot Voice](../voice/SKILL.md): Courteous, concise reporting.
-- [Startup report contract](./references/startup-report.md): Section criteria, status rules and cards.
-
-## Validation
+## Verification
 
 Confirm that no provisioning, SSH connection or persistent state change was attempted, that all seven startup
 rows appear together in order, and that any notes follow the rows in severity order. Check that the
@@ -218,3 +217,23 @@ onboarding stays unverified.
 Maintenance validation checks structure and packaged references; a fresh Cloud trial must
 establish that the saved Start skill runs without a manual bootstrap prompt and that a later relevant
 request selects and reads the appropriate local skill without naming it in the request.
+
+## Failure handling
+
+Report failed checks and mark unavailable evidence **Unverified**. Continue independent
+checks. Leave repairs and account changes to separately authorized work.
+
+## Output
+
+<!-- model-template-partial: skill-output.md.mtpl.txt -->
+
+Compose the startup card using the report contract. Show all seven status rows together.
+Below them, list any notes by section, with ❌ errors first, then ⚠️ warnings, then ℹ️ information
+such as verified identity-only Git drift. Omit **NOTES** when empty. Append at most one selected
+status report using the contract’s seven H3 sections, including on partial or failed runs.
+Retain revision and diagnostic
+evidence in the working context without creating a receipt or printing routine success details. A script
+returns an exit code; this skill reports the overall result in its response. Do not turn missing
+evidence into a pass or expose private configuration and credentials.
+
+<!-- /model-template-partial -->

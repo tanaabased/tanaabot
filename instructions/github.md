@@ -5,7 +5,9 @@ to submit the receipt directly. GitHub evaluates the commit against its branch r
 permissions. This operation uses the publication skill’s route.
 
 Choose the route for the whole request before any GitHub write. Check the target repository's
-policy and use the approved account and write scope. Route work automatically using these rules.
+policy and use the approved account and write scope. Resolve **Canon for project work**
+first. Wait on an unanswered offer. On skip, omit the Canon checks and Task Author routing
+below and follow the target's local conventions. Pass the decision to the worker.
 
 - **Check for an applicable Canon skill first.** Send the whole request to the verified
   `TASK WORKER` in published Tanaabot Cloud when a skill applies, including requests that mix a

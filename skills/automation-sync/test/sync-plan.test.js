@@ -42,6 +42,7 @@ function input(overrides = {}) {
       request: '> ## {{emoji}} {{title}} · REQUEST\n>\n> {{request}}',
       'sync-source': 'Fixture Dot source selection.',
       'sync-worker': 'Fixture worker source handoff.',
+      'cloud-update': 'Check private Canon in the owning Dot.',
     },
     requests: Object.fromEntries(
       ['automation-sync', 'smoke'].map((id) => [id, { emoji: '🧪', request: `Perform ${id}.` }]),

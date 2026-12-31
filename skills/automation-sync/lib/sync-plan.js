@@ -222,9 +222,11 @@ export function planSync({
       const worker = bindWorker(target, observed);
       const displayName = job.displayName ?? job.thread?.name ?? job.id.replaceAll('-', ' ');
       const consumesSyncSource = sourceSyncJobs.has(job.id);
-      const dispatch = consumesSyncSource
-        ? `${syncPartial(partials, 'sync-source')}\n\n${partials.dispatch.trim()}`
-        : partials.dispatch.trim();
+      const dispatch = [
+        ...(consumesSyncSource ? [syncPartial(partials, 'sync-source')] : []),
+        partials.dispatch.trim(),
+        ...(job.id === 'cloud-update' ? [syncPartial(partials, 'cloud-update')] : []),
+      ].join('\n\n');
       const workerPrompt = consumesSyncSource
         ? `${syncPartial(partials, 'sync-worker')}\n\n${job.payload.prompt}`
         : job.payload.prompt;
